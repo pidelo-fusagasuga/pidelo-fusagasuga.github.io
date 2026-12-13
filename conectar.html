@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Conecta tu WhatsApp con Pídelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: light dark; --bg: #faf8f3; --ink: #0f2b20; --muted: #55645b; --accent: #0b7a3e; --card: #ffffff; --line: #e3ddd0; --bad: #b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f2b20; --ink: #fff7ea; --muted: #b7c4bb; --accent: #19c46a; --card: #163a2b; --line: #2c5141; --bad: #ff8a80; } }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.6 Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; }
+  main { margin: 0 auto; max-width: 560px; padding: 32px 20px 56px; }
+  h1 { color: var(--accent); font-size: 1.75rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.05rem; margin: 24px 0 8px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; margin: 20px 0; padding: 18px; }
+  ol, ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  button.main { background: var(--accent); border: 0; border-radius: 999px; color: #fff; cursor: pointer; font: 800 1.05rem Figtree, system-ui, sans-serif; margin-top: 8px; min-height: 54px; padding: 0 24px; width: 100%; }
+  button.main:disabled { cursor: wait; opacity: .6; }
+  button.link { background: none; border: 0; color: var(--accent); cursor: pointer; font: 600 .95rem Figtree, system-ui, sans-serif; margin-top: 14px; padding: 6px 0; text-decoration: underline; }
+  .error { color: var(--bad); font-weight: 600; }
+  .ok { color: var(--accent); font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 32px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Conecta tu WhatsApp con Pídelo</h1>
+
+  <section id="loading"><p class="muted">Revisando tu link…</p></section>
+
+  <section id="invalid" hidden>
+    <p class="error" id="invalid-text">Este link ya no sirve.</p>
+    <p>Pídenos uno nuevo por WhatsApp: <a href="https://wa.me/573203934838?text=Hola%20P%C3%ADdelo%2C%20necesito%20un%20link%20nuevo%20para%20conectar%20mi%20WhatsApp">320 393 4838</a>.</p>
+  </section>
+
+  <section id="start" hidden>
+    <p>Hola, <strong id="business-name">tu negocio</strong>. Con esto tus clientes te escriben al mismo número de siempre y Pídelo les toma el pedido.</p>
+
+    <div class="card">
+      <h2>Antes de empezar, ten a mano</h2>
+      <ul>
+        <li>Tu cuenta de Facebook (la tuya, como dueño).</li>
+        <li>El celular donde tienes <strong>WhatsApp Business</strong> del negocio, actualizado.</li>
+        <li>Unos 5 minutos.</li>
+      </ul>
+      <h2>Qué va a pasar</h2>
+      <ol>
+        <li>Se abre una ventana de Meta (Facebook) para que elijas tu negocio y tu número.</li>
+        <li>WhatsApp Business te muestra un código QR o un aviso en el celular: lo aceptas.</li>
+        <li>Listo. <strong>Sigues usando WhatsApp Business normal</strong>, con tus chats y tus contactos.</li>
+      </ol>
+      <p class="muted">Pídelo solo usa tu número para responder a los clientes que te escriben. No publica nada ni escribe a nadie por su cuenta.</p>
+    </div>
+
+    <button class="main" id="connect" type="button">Conectar mi WhatsApp Business</button>
+    <button class="link" id="connect-new" type="button">Voy a usar un número nuevo, que no tiene WhatsApp</button>
+    <p class="error" id="start-error" hidden></p>
+  </section>
+
+  <section id="saving" hidden><p class="muted">Guardando la conexión… no cierres esta página.</p></section>
+
+  <section id="done" hidden>
+    <div class="card">
+      <p class="ok">¡Listo! 🎉</p>
+      <p><strong id="done-name"></strong> quedó conectado a Pídelo con el número <strong id="done-phone"></strong>.</p>
+      <p>Ahora revisamos contigo el menú y los precios. El bot empieza a responder cuando tú nos digas que todo está bien.</p>
+      <p class="muted">Si algo no se ve bien, escríbenos al <a href="https://wa.me/573203934838">320 393 4838</a>.</p>
+    </div>
+  </section>
+
+  <footer>Pídelo · <a href="privacidad.html">Política de privacidad</a> · <a href="terminos.html">Términos</a></footer>
+</main>
+
+<script>
+  // Registro insertado de Meta (versión 4). La clave real queda en el servidor: aquí solo van el
+  // identificador de la app y de la configuración, que son públicos.
+  const FUNCTION_URL = 'https://resyzmxhmpjpkpazmxtc.supabase.co/functions/v1/conectar-whatsapp';
+  const APP_ID = '29603522129254402';
+  const CONFIG_ID = '989841970574015';
+  const SUPPORT = 'Escríbenos al WhatsApp 320 393 4838 y lo hacemos contigo.';
+
+  const link = new URLSearchParams(location.search).get('t') || '';
+  const $ = (id) => document.getElementById(id);
+  const show = (id) => ['loading', 'invalid', 'start', 'saving', 'done'].forEach((s) => { $(s).hidden = s !== id; });
+  const state = { flow: null, code: null, session: null, sent: false, timer: null };
+
+  function startError(message) {
+    show('start');
+    $('connect').disabled = false;
+    $('connect-new').disabled = false;
+    $('start-error').textContent = message;
+    $('start-error').hidden = false;
+  }
+
+  async function checkLink() {
+    if (link.length < 20) { show('invalid'); return; }
+    try {
+      const response = await fetch(FUNCTION_URL + '?t=' + encodeURIComponent(link));
+      const data = await response.json();
+      if (!response.ok) { $('invalid-text').textContent = data.error || 'Este link ya no sirve.'; show('invalid'); return; }
+      $('business-name').textContent = data.merchant_name;
+      show('start');
+    } catch {
+      $('invalid-text').textContent = 'No pudimos revisar el link. Revisa tu internet y recarga la página.';
+      show('invalid');
+    }
+  }
+
+  async function finish() {
+    if (state.sent || !state.code || !state.session) return;
+    state.sent = true;
+    clearTimeout(state.timer);
+    show('saving');
+    try {
+      const response = await fetch(FUNCTION_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          t: link,
+          code: state.code,
+          waba_id: state.session.waba_id,
+          phone_number_id: state.session.phone_number_id,
+          business_id: state.session.business_id,
+          flow: state.flow,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) { state.sent = false; startError(data.error || SUPPORT); return; }
+      $('done-name').textContent = data.merchant_name;
+      $('done-phone').textContent = data.display_phone || '';
+      show('done');
+    } catch {
+      state.sent = false;
+      startError('Se cortó la conexión mientras guardábamos. ' + SUPPORT);
+    }
+  }
+
+  // Meta avisa por mensaje qué cuenta y qué número eligió el comercio.
+  window.addEventListener('message', (event) => {
+    let host = '';
+    try { host = new URL(event.origin).hostname; } catch { return; }
+    if (host !== 'facebook.com' && !host.endsWith('.facebook.com')) return;
+    let data;
+    try { data = JSON.parse(event.data); } catch { return; }
+    if (!data || data.type !== 'WA_EMBEDDED_SIGNUP') return;
+
+    if (data.event === 'FINISH' || data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING') {
+      state.session = data.data || {};
+      if (!state.session.phone_number_id) { startError('Meta no nos dijo qué número elegiste. ' + SUPPORT); return; }
+      finish();
+    } else if (data.event === 'FINISH_ONLY_WABA') {
+      startError('Conectaste la cuenta pero no elegiste un número. Vuelve a intentarlo y elige el número del negocio.');
+    } else if (data.event === 'CANCEL') {
+      startError('Cerraste la ventana antes de terminar. Cuando quieras, vuelve a tocar el botón.');
+    } else if (data.event === 'ERROR') {
+      startError('Meta mostró un error' + (data.data && data.data.error_message ? ': ' + data.data.error_message : '') + '. ' + SUPPORT);
+    }
+  });
+
+  function launch(flow) {
+    if (typeof FB === 'undefined') { startError('No cargó la ventana de Facebook. Revisa tu internet o desactiva el bloqueador de anuncios, y recarga.'); return; }
+    state.flow = flow;
+    state.code = null;
+    state.session = null;
+    $('start-error').hidden = true;
+    $('connect').disabled = true;
+    $('connect-new').disabled = true;
+
+    const extras = flow === 'coexistence'
+      ? { setup: {}, featureType: 'whatsapp_business_app_onboarding', sessionInfoVersion: '3' }
+      : { setup: {}, sessionInfoVersion: '3' };
+
+    FB.login((response) => {
+      if (response && response.authResponse && response.authResponse.code) {
+        state.code = response.authResponse.code;
+        finish();
+        // El código dura 5 minutos; si Meta no manda el número, avisamos.
+        state.timer = setTimeout(() => { if (!state.sent && !state.session) startError('Meta no nos dijo qué número elegiste. ' + SUPPORT); }, 8000);
+      } else if (!state.session) {
+        startError('No terminaste la conexión. Cuando quieras, vuelve a tocar el botón.');
+      }
+    }, {
+      config_id: CONFIG_ID,
+      response_type: 'code',
+      override_default_response_type: true,
+      extras,
+    });
+  }
+
+  $('connect').addEventListener('click', () => launch('coexistence'));
+  $('connect-new').addEventListener('click', () => launch('cloud'));
+
+  window.fbAsyncInit = () => {
+    FB.init({ appId: APP_ID, autoLogAppEvents: true, xfbml: false, version: 'v27.0' });
+  };
+
+  checkLink();
+</script>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/es_LA/sdk.js"></script>
+</body>
+</html>
