@@ -55,11 +55,21 @@
       </ul>
       <h2>Qué va a pasar</h2>
       <ol>
-        <li>Se abre una ventana de Meta (Facebook) para que elijas tu negocio y tu número.</li>
-        <li>WhatsApp Business te muestra un código QR o un aviso en el celular: lo aceptas.</li>
-        <li>Listo. <strong>Sigues usando WhatsApp Business normal</strong>, con tus chats y tus contactos.</li>
+        <li>Se abre una ventana de Meta (Facebook): eliges tu negocio y escribes tu número de WhatsApp Business.</li>
+        <li>La ventana te muestra un <strong>código de verificación</strong>. Cópialo.</li>
+        <li>En tu WhatsApp Business te llega un mensaje de la cuenta oficial de Facebook: toca <strong>Conectar</strong> y sigue los pasos.</li>
+        <li>Te preguntan si quieres compartir tu historial de chats. <strong>Es opcional</strong> y por ahora recomendamos <strong>no compartirlo</strong>: Pídelo no lo necesita.</li>
+        <li>Pega el código, termina en la ventana y espera aquí a que diga «¡Listo!».</li>
       </ol>
-      <p class="muted">Pídelo solo usa tu número para responder a los clientes que te escriben. No publica nada ni escribe a nadie por su cuenta.</p>
+      <p><strong>Sigues usando WhatsApp Business en tu celular.</strong></p>
+      <h2>Lo que cambia en tu WhatsApp</h2>
+      <ul>
+        <li>En los chats individuales se apagan los mensajes temporales, las fotos de una sola vista y la ubicación en tiempo real.</li>
+        <li>Las listas de difusión quedan solo para consultar: no podrás crear ni enviar nuevas.</li>
+        <li>Se cierran las sesiones en computadores y otros equipos; puedes volver a vincularlos (WhatsApp para Windows no sirve).</li>
+        <li>WhatsApp le envía a Pídelo tu lista de contactos al conectar. Pídelo no la guarda.</li>
+      </ul>
+      <p class="muted">Pídelo responde a quienes le escriban a tu número. No publica nada ni inicia conversaciones por su cuenta.</p>
     </div>
 
     <button class="main" id="connect" type="button">Conectar mi WhatsApp Business</button>
@@ -68,6 +78,16 @@
   </section>
 
   <section id="saving" hidden><p class="muted">Guardando la conexión… no cierres esta página.</p></section>
+
+  <section id="sync" hidden>
+    <div class="card">
+      <h2>Falta un paso</h2>
+      <p id="sync-text">Tu número quedó enlazado, pero falta un paso con WhatsApp.</p>
+      <p class="muted" id="sync-deadline"></p>
+      <button class="main" id="retry" type="button">Reintentar</button>
+      <p class="muted">Deja abierta tu app WhatsApp Business. Si sigue fallando, escríbenos al <a href="https://wa.me/573203934838">320 393 4838</a>: para empezar de nuevo se necesita un link nuevo.</p>
+    </div>
+  </section>
 
   <section id="done" hidden>
     <div class="card">
@@ -91,7 +111,7 @@
 
   const link = new URLSearchParams(location.search).get('t') || '';
   const $ = (id) => document.getElementById(id);
-  const show = (id) => ['loading', 'invalid', 'start', 'saving', 'done'].forEach((s) => { $(s).hidden = s !== id; });
+  const show = (id) => ['loading', 'invalid', 'start', 'saving', 'sync', 'done'].forEach((s) => { $(s).hidden = s !== id; });
   const state = { flow: null, code: null, session: null, sent: false, timer: null };
 
   function startError(message) {
@@ -102,6 +122,45 @@
     $('start-error').hidden = false;
   }
 
+  function showSync(data) {
+    show('sync');
+    $('retry').disabled = false;
+    if (data.error) $('sync-text').textContent = data.error;
+    $('sync-deadline').textContent = data.deadline_at
+      ? 'Hay plazo hasta el ' + new Date(data.deadline_at).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) + '.'
+      : '';
+  }
+
+  function showDone(data) {
+    $('done-name').textContent = data.merchant_name;
+    $('done-phone').textContent = data.display_phone || '';
+    show('done');
+  }
+
+  // Respuesta a conectar o a reintentar.
+  function handleResult(response, data) {
+    if (response.ok) { showDone(data); return; }
+    if (data.sync_state === 'pending') { showSync(data); return; }
+    state.sent = false;
+    startError(data.error || SUPPORT);
+  }
+
+  async function retry() {
+    $('retry').disabled = true;
+    try {
+      const response = await fetch(FUNCTION_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ t: link, action: 'sync' }),
+      });
+      const data = await response.json();
+      if (response.status === 500) { showSync(data); return; }
+      handleResult(response, data);
+    } catch {
+      showSync({ error: 'Se cortó la conexión. Revisa tu internet y toca «Reintentar».' });
+    }
+  }
+
   async function checkLink() {
     if (link.length < 20) { show('invalid'); return; }
     try {
@@ -109,6 +168,11 @@
       const data = await response.json();
       if (!response.ok) { $('invalid-text').textContent = data.error || 'Este link ya no sirve.'; show('invalid'); return; }
       $('business-name').textContent = data.merchant_name;
+      if (data.sync_state === 'pending') { showSync({}); return; }
+      if (data.sync_state === 'expired') {
+        startError('Pasaron las 24 horas para terminar la conexión anterior. Desconecta Pídelo en WhatsApp Business (Ajustes, Cuenta, Plataforma para empresas) y vuelve a conectar.');
+        return;
+      }
       show('start');
     } catch {
       $('invalid-text').textContent = 'No pudimos revisar el link. Revisa tu internet y recarga la página.';
@@ -134,14 +198,10 @@
           flow: state.flow,
         }),
       });
-      const data = await response.json();
-      if (!response.ok) { state.sent = false; startError(data.error || SUPPORT); return; }
-      $('done-name').textContent = data.merchant_name;
-      $('done-phone').textContent = data.display_phone || '';
-      show('done');
+      handleResult(response, await response.json());
     } catch {
       state.sent = false;
-      startError('Se cortó la conexión mientras guardábamos. ' + SUPPORT);
+      startError('Se cortó la conexión mientras guardábamos. Recarga esta página antes de volver a intentarlo. ' + SUPPORT);
     }
   }
 
@@ -154,7 +214,13 @@
     try { data = JSON.parse(event.data); } catch { return; }
     if (!data || data.type !== 'WA_EMBEDDED_SIGNUP') return;
 
-    if (data.event === 'FINISH' || data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING') {
+    if (data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING') {
+      // Con WhatsApp Business, Meta puede avisar solo la cuenta: el servidor busca el número.
+      if (!data.data || !data.data.waba_id) { startError('Meta no nos dijo qué cuenta conectaste. ' + SUPPORT); return; }
+      state.session = data.data;
+      state.flow = 'coexistence';
+      finish();
+    } else if (data.event === 'FINISH') {
       state.session = data.data || {};
       if (!state.session.phone_number_id) { startError('Meta no nos dijo qué número elegiste. ' + SUPPORT); return; }
       finish();
@@ -199,6 +265,7 @@
 
   $('connect').addEventListener('click', () => launch('coexistence'));
   $('connect-new').addEventListener('click', () => launch('cloud'));
+  $('retry').addEventListener('click', retry);
 
   window.fbAsyncInit = () => {
     FB.init({ appId: APP_ID, autoLogAppEvents: true, xfbml: false, version: 'v27.0' });
