@@ -53,6 +53,7 @@
         <li>El celular donde tienes <strong>WhatsApp Business</strong> del negocio, actualizado.</li>
         <li>Unos 5 minutos.</li>
       </ul>
+      <p><strong>Una pregunta antes de empezar:</strong> ¿este número estuvo conectado alguna vez a otro bot, plataforma de ventas o cuenta de Meta (tuya, de un socio, de una agencia o de quien tuvo el número antes)? Si no estás seguro, revisa «Si Meta dice que tu número ya está en otra cuenta», más abajo, <strong>antes</strong> de conectar.</p>
       <h2>Qué va a pasar</h2>
       <ol>
         <li>Se abre una ventana de Meta (Facebook): eliges tu negocio y escribes tu número de WhatsApp Business.</li>
@@ -75,6 +76,18 @@
     <button class="main" id="connect" type="button">Conectar mi WhatsApp Business</button>
     <button class="link" id="connect-new" type="button">Voy a usar un número nuevo, que no tiene WhatsApp</button>
     <p class="error" id="start-error" hidden></p>
+
+    <details class="card" id="ya-registrado">
+      <summary><strong>Si Meta dice que tu número ya está en otra cuenta</strong></summary>
+      <p>Puede salir un mensaje en inglés parecido a «This number is already on a WhatsApp Business account in a business portfolio you don't manage». Significa que ese número ya está registrado en una cuenta de Meta que <strong>no es la que usaste para entrar</strong>. No es un error tuyo ni de Pídelo, y no pierdes tus chats ni tus clientes.</p>
+      <p>Qué hacer:</p>
+      <ol>
+        <li>Piensa si el número estuvo antes en otra plataforma de ventas o bot, o en una cuenta de Facebook de otra persona de tu familia o de tu equipo. Prueba entrar con esa cuenta.</li>
+        <li>En <strong>business.facebook.com</strong>, entra a cada portafolio, abre <strong>Configuración del negocio → Cuentas → Cuentas de WhatsApp</strong> y mira si aparece el número. Si aparece, quien lo administra puede quitarlo de ahí.</li>
+        <li>Si el número lo tuvo otra persona antes, o no lo encuentras en ningún portafolio, escríbenos al <a href="https://wa.me/573203934838?text=Hola%20P%C3%ADdelo%2C%20Meta%20dice%20que%20mi%20n%C3%BAmero%20ya%20est%C3%A1%20en%20otra%20cuenta">320 393 4838</a>. Pedimos a Meta que lo libere.</li>
+      </ol>
+      <p class="muted">Mientras tanto <strong>sigue atendiendo normal por tu WhatsApp Business</strong>: tu número no cambia. Podemos dejarte un mensaje de bienvenida que lleve a tus clientes a pedir por Pídelo.</p>
+    </details>
   </section>
 
   <section id="saving" hidden><p class="muted">Guardando la conexión… no cierres esta página.</p></section>
@@ -229,7 +242,13 @@
     } else if (data.event === 'CANCEL') {
       startError('Cerraste la ventana antes de terminar. Cuando quieras, vuelve a tocar el botón.');
     } else if (data.event === 'ERROR') {
-      startError('Meta mostró un error' + (data.data && data.data.error_message ? ': ' + data.data.error_message : '') + '. ' + SUPPORT);
+      const detail = data.data && data.data.error_message ? String(data.data.error_message) : '';
+      if (/already on a WhatsApp Business account|portfolio you don.t manage/i.test(detail)) {
+        startError('Meta dice que ese número ya está registrado en otra cuenta, distinta a la que usaste para entrar. Mira abajo qué hacer; tus chats y tus clientes no se pierden.');
+        $('ya-registrado').open = true;
+      } else {
+        startError('Meta mostró un error' + (detail ? ': ' + detail : '') + '. ' + SUPPORT);
+      }
     }
   });
 
