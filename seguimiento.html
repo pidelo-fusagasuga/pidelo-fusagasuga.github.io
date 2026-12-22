@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Sigue en vivo · Pídelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+  :root { color-scheme: light dark; --bg: #faf8f3; --ink: #0f2b20; --muted: #55645b; --accent: #0b7a3e; --card: #ffffff; --line: #e3ddd0; --warn: #8a5a00; --warnbg: #fff3d6; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f2b20; --ink: #fff7ea; --muted: #b7c4bb; --accent: #19c46a; --card: #163a2b; --line: #2c5141; --warn: #ffd98a; --warnbg: #3d3414; } }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.5 Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; }
+  main { margin: 0 auto; max-width: 560px; padding: 20px 16px 40px; }
+  h1 { color: var(--accent); font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; margin: 0 0 4px; text-transform: uppercase; }
+  h2 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 6px; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; margin: 14px 0; padding: 16px; }
+  .eta { color: var(--accent); font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 4px 0; }
+  #map { border: 1px solid var(--line); border-radius: 18px; height: 340px; margin: 14px 0; overflow: hidden; }
+  .banner { background: var(--warnbg); border-radius: 12px; color: var(--warn); font-weight: 600; margin: 10px 0; padding: 10px 12px; }
+  .pin { background: none; border: 0; font-size: 28px; line-height: 1; text-align: center; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+  [hidden] { display: none !important; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 28px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pídelo</h1>
+
+  <section id="loading"><p class="muted">Buscando la información…</p></section>
+
+  <section id="invalid" hidden>
+    <h2>Este link no sirve</h2>
+    <p class="muted">Puede que ya haya vencido o que esté incompleto. Revisa el mensaje de WhatsApp donde te llegó.</p>
+  </section>
+
+  <section id="final" hidden>
+    <h2 id="final-title"></h2>
+    <p class="muted" id="final-text"></p>
+  </section>
+
+  <section id="live" hidden>
+    <p class="muted" id="merchant"></p>
+    <h2 id="title"></h2>
+    <p class="eta" id="eta" hidden></p>
+    <p class="muted" id="subtitle"></p>
+    <p class="banner" id="banner" hidden></p>
+    <div id="map" role="img" aria-label="Mapa con la posición del socio"></div>
+    <p class="muted">La zona marcada es aproximada. El tiempo es un cálculo en línea recta y puede variar. Solo ves a quien te atiende, y solo mientras dura tu pedido o servicio.</p>
+  </section>
+
+  <footer>Pídelo · <a href="privacidad.html">Política de privacidad</a> · <span id="help">¿Algún problema? Responde en el mismo chat de WhatsApp.</span></footer>
+</main>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+  const DEFAULT_API = 'https://resyzmxhmpjpkpazmxtc.supabase.co/functions/v1/seguimiento-pedido';
+  // Solo en pruebas locales se puede apuntar a otra dirección: en el sitio real no hay forma de desviar la consulta.
+  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  const API = (isLocal && new URLSearchParams(location.search).get('api')) || DEFAULT_API;
+  // El código va después de # para que no quede en los registros de ningún servidor.
+  const token = (location.hash || '').replace(/^#/, '') || new URLSearchParams(location.search).get('t') || '';
+
+  const POLL_MS = 10000;
+  const RETRY_MS = 15000;
+  const TOO_MANY_MS = 30000;
+  const STALE_SECONDS = 120;
+  const FINAL_STATES = { delivered: 1, cancelled: 1, ended: 1, invalid: 1 };
+
+  const $ = (id) => document.getElementById(id);
+  const show = (id) => ['loading', 'invalid', 'final', 'live'].forEach((s) => { $(s).hidden = s !== id; });
+  const state = { timer: null, map: null, driver: null, zone: null, pin: null, target: '', fitted: false, last: null, receivedAt: 0, stopped: false };
+
+  function distanceText(meters) {
+    if (typeof meters !== 'number') return '';
+    if (meters < 1000) return 'A unos ' + (Math.max(10, Math.round(meters / 10) * 10)) + ' m de ti.';
+    return 'A unos ' + (meters / 1000).toFixed(1).replace('.', ',') + ' km de ti.';
+  }
+
+  // Textos de los servicios que se piden al WhatsApp de Pídelo. Los pedidos de restaurante van aparte.
+  const SERVICES = {
+    ride: { name: 'Tu servicio Pasa por mí', waiting: 'Tu socio va a recogerte 🛵', arrived: 'Tu socio ya llegó 📍', on_the_way: 'Vas en camino 🛵', delivered: '¡Llegaste! 🎉', cancelled: 'Este servicio se canceló' },
+    errand: { name: 'Tu favor', waiting: 'Tu socio va en camino 🛵', arrived: 'Tu socio ya llegó al punto 📍', on_the_way: 'Tu favor está en marcha 🛵', delivered: '¡Tu favor está listo! 🎉', cancelled: 'Este favor se canceló' },
+    courier: { name: 'Tu domicilio', waiting: 'Tu socio va a recoger 🛵', arrived: 'Tu socio ya llegó a recoger 📍', on_the_way: 'Tu domicilio va en camino 🛵', delivered: '¡Tu domicilio llegó! 🎉', cancelled: 'Este domicilio se canceló' },
+  };
+
+  function ensureMap(data) {
+    if (state.map || typeof L === 'undefined') return;
+    const center = data.driver ? [data.driver.lat, data.driver.lng] : [data.destination.lat, data.destination.lng];
+    state.map = L.map('map', { zoomControl: true, attributionControl: true }).setView(center, 15);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(state.map);
+  }
+
+  function animateMarker(marker, to) {
+    const from = marker.getLatLng();
+    const start = Date.now();
+    const duration = 1500;
+    function step() {
+      const t = Math.min(1, (Date.now() - start) / duration);
+      marker.setLatLng([from.lat + (to[0] - from.lat) * t, from.lng + (to[1] - from.lng) * t]);
+      if (t < 1) requestAnimationFrame(step);
+    }
+    step();
+  }
+
+  function updateMap(data) {
+    $('map').hidden = !data.driver && !data.destination;
+    if (!data.driver && state.driver) { state.driver.remove(); state.driver = null; }
+    if (!data.driver && !data.destination) return;
+    ensureMap(data);
+    if (!state.map) return;
+    state.map.invalidateSize();
+    // La zona cambia: primero es la recogida y después el destino (o ninguna).
+    const target = data.destination ? data.destination.lat + ',' + data.destination.lng : '';
+    if (target !== state.target) {
+      if (state.zone) { state.zone.remove(); state.pin.remove(); state.zone = null; state.pin = null; }
+      state.target = target;
+      state.fitted = false;
+      if (!target && data.driver) state.map.setView([data.driver.lat, data.driver.lng], 16);
+    }
+    if (data.destination && !state.zone) {
+      // Un círculo y no un punto: se muestra la zona, no la puerta exacta.
+      state.zone = L.circle([data.destination.lat, data.destination.lng], { radius: 120, color: '#0b7a3e', fillOpacity: 0.18 }).addTo(state.map);
+      state.pin = L.marker([data.destination.lat, data.destination.lng], {
+        icon: L.divIcon({ className: 'pin', html: '📍', iconSize: [28, 28], iconAnchor: [14, 26] }),
+        interactive: false,
+      }).addTo(state.map);
+    }
+    if (data.driver) {
+      const to = [data.driver.lat, data.driver.lng];
+      if (!state.driver) {
+        state.driver = L.marker(to, {
+          icon: L.divIcon({ className: 'pin', html: '🛵', iconSize: [28, 28], iconAnchor: [14, 14] }),
+          interactive: false,
+        }).addTo(state.map);
+      } else {
+        animateMarker(state.driver, to);
+        // Sin zona de referencia, el mapa sigue al socio.
+        if (!data.destination) state.map.panTo(to);
+      }
+    }
+    if (!state.fitted && state.driver && data.destination) {
+      state.map.fitBounds(L.latLngBounds([[data.driver.lat, data.driver.lng], [data.destination.lat, data.destination.lng]]), { padding: [40, 40], maxZoom: 17 });
+      state.fitted = true;
+    }
+  }
+
+  function renderBanner() {
+    const data = state.last;
+    const banner = $('banner');
+    if (!data || !data.driver || state.stopped) { banner.hidden = true; return; }
+    const age = data.driver.age_seconds + (Date.now() - state.receivedAt) / 1000;
+    if (age > STALE_SECONDS) {
+      banner.textContent = 'Sin señal del socio hace ' + Math.max(2, Math.round(age / 60)) + ' min. Te mostramos su última posición.';
+      banner.hidden = false;
+    } else {
+      banner.hidden = true;
+    }
+  }
+
+  function renderFinal(title, text) {
+    $('final-title').textContent = title;
+    $('final-text').textContent = text;
+    show('final');
+  }
+
+  function render(data) {
+    state.last = data;
+    state.receivedAt = Date.now();
+    const service = SERVICES[data.kind] || null;
+    switch (data.state) {
+      case 'invalid': show('invalid'); return;
+      case 'delivered': renderFinal(service ? service.delivered : '¡Tu pedido llegó! 🎉', service ? 'Gracias por usar Pídelo.' : 'Que lo disfrutes. Gracias por pedir con Pídelo.'); return;
+      case 'cancelled': renderFinal(service ? service.cancelled : 'Este pedido se canceló', 'Si no esperabas esto, escríbenos por el mismo chat de WhatsApp.'); return;
+      case 'ended': renderFinal('Este seguimiento terminó', 'Ya no se puede ver la posición del socio.'); return;
+      default: break;
+    }
+    if (data.state === 'searching') { renderSearching(service); return; }
+    if (service) { renderService(data, service); return; }
+    $('merchant').textContent = data.merchant_name ? 'Pedido de ' + data.merchant_name : '';
+    const who = data.driver_first_name ? data.driver_first_name + ' lleva' : 'Tu socio lleva';
+    if (data.state === 'on_the_way') {
+      $('title').textContent = 'Tu pedido va en camino 🛵';
+      if (typeof data.eta_minutes === 'number') {
+        $('eta').textContent = 'Llega en aprox. ' + data.eta_minutes + ' min';
+        $('eta').hidden = false;
+      } else {
+        $('eta').hidden = true;
+      }
+      $('subtitle').textContent = (who + ' tu pedido. ' + distanceText(data.distance_meters)).trim();
+    } else {
+      $('title').textContent = 'Tu socio va por tu pedido';
+      $('eta').hidden = true;
+      $('subtitle').textContent = 'En cuanto lo recoja, lo verás acercarse en el mapa.';
+    }
+    show('live');
+    updateMap(data);
+    renderBanner();
+  }
+
+  function renderService(data, service) {
+    const who = data.driver_first_name || 'Tu socio';
+    $('merchant').textContent = service.name;
+    $('title').textContent = service[data.state] || service.waiting;
+    if (typeof data.eta_minutes === 'number') {
+      $('eta').textContent = 'Llega en aprox. ' + data.eta_minutes + ' min';
+      $('eta').hidden = false;
+    } else {
+      $('eta').hidden = true;
+    }
+    const near = data.state === 'waiting' || data.kind !== 'ride' ? distanceText(data.distance_meters).replace(' de ti.', data.state === 'waiting' ? ' del punto de recogida.' : ' del destino.') : '';
+    $('subtitle').textContent = (who + (data.driver ? ' está en el mapa. ' : ' es tu socio. En un momento verás su posición. ') + near).trim();
+    show('live');
+    updateMap(data);
+    renderBanner();
+  }
+
+  function renderSearching(service) {
+    $('merchant').textContent = service ? service.name : '';
+    $('title').textContent = 'Estamos buscando otro socio 🔎';
+    $('eta').hidden = true;
+    $('subtitle').textContent = 'Apenas alguien lo tome, lo verás en el mapa.';
+    show('live');
+    updateMap({ driver: null, destination: null });
+    renderBanner();
+  }
+
+  function schedule(ms) {
+    clearTimeout(state.timer);
+    if (state.stopped) return;
+    state.timer = setTimeout(poll, ms);
+  }
+
+  function warn(text) {
+    if ($('live').hidden) { $('loading').hidden = false; $('loading').firstElementChild.textContent = text; return; }
+    $('banner').textContent = text;
+    $('banner').hidden = false;
+  }
+
+  async function poll() {
+    let response;
+    try {
+      response = await fetch(API + '?t=' + encodeURIComponent(token), { cache: 'no-store' });
+    } catch {
+      warn('Sin conexión. Reintentando…');
+      schedule(RETRY_MS);
+      return;
+    }
+    if (response.status === 429) { warn('Muchas consultas seguidas. Esperamos un momento…'); schedule(TOO_MANY_MS); return; }
+    let data = null;
+    try { data = await response.json(); } catch { data = null; }
+    if (!response.ok || !data || typeof data.state !== 'string') {
+      warn('No pudimos actualizar. Reintentando…');
+      schedule(RETRY_MS);
+      return;
+    }
+    render(data);
+    if (FINAL_STATES[data.state]) { state.stopped = true; clearTimeout(state.timer); return; }
+    schedule(POLL_MS);
+  }
+
+  if (!/^[0-9a-f]{32}$/.test(token)) {
+    show('invalid');
+  } else {
+    poll();
+    setInterval(renderBanner, 5000);
+    // Si dejó la pestaña en segundo plano, al volver se actualiza de inmediato.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !state.stopped) schedule(0); });
+  }
+</script>
+</body>
+</html>
