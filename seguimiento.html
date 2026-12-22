@@ -161,7 +161,7 @@
     if (!data || !data.driver || state.stopped) { banner.hidden = true; return; }
     const age = data.driver.age_seconds + (Date.now() - state.receivedAt) / 1000;
     if (age > STALE_SECONDS) {
-      banner.textContent = 'Sin señal del socio hace ' + Math.max(2, Math.round(age / 60)) + ' min. Te mostramos su última posición.';
+      banner.textContent = 'Última posición del socio hace ' + Math.max(2, Math.round(age / 60)) + ' min. Puede que esté detenido o sin señal.';
       banner.hidden = false;
     } else {
       banner.hidden = true;
