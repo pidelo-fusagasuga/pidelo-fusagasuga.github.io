@@ -1,49 +1,260 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-CO">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="facebook-domain-verification" content="haw9jfguuafrzay02od7rm1o5bg3lt" />
-<title>Pídelo Soluciones</title>
-<style>
-  :root { color-scheme: light dark; --bg: #f8f7f2; --ink: #191a17; --accent: #02213e; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #10151a; --ink: #eceae2; --accent: #8fc7ff; } }
-  body { background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; }
-  main { margin: 0 auto; max-width: 720px; padding: 40px 20px; }
-  h1, h2 { color: var(--accent); }
-  a { color: var(--accent); }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
-  dt { font-weight: 600; }
-  dd { margin: 0; }
-  @media (max-width: 480px) { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 10px; } }
-</style>
+<title>Pídelo: domicilios, favores y citas por WhatsApp</title>
+<meta name="description" content="Pide a los negocios de tu ciudad, encarga un favor, pide que pasen por ti o separa una cita. Todo por WhatsApp, sin descargar nada.">
+<link rel="canonical" href="https://holapidelo.com/">
+<meta name="theme-color" content="#FFF7EA">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="Pídelo: domicilios, favores y citas por WhatsApp">
+<meta property="og:description" content="Pide a los negocios de tu ciudad, encarga un favor, pide que pasen por ti o separa una cita. Todo por WhatsApp, sin descargar nada.">
+<meta property="og:url" content="https://holapidelo.com/">
+<meta property="og:image" content="https://holapidelo.com/img/compartir.png">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+<header class="barra">
+  <div class="ancho">
+    <a class="logo" href="./"><img src="img/logo-claro.svg" width="712" height="260" alt="Pídelo, inicio"></a>
+    <nav aria-label="Secciones">
+      <a href="#como">Cómo funciona</a>
+      <a href="negocios/">Para negocios</a>
+      <a href="#socios">Para socios</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="boton" href="https://wa.me/573159394631?text=Hola"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7a11.6 11.6 0 0 1-4.6-4.1c-.3-.5-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z"/></svg>Pedir</a>
+  </div>
+</header>
+
 <main>
-  <h1>Pídelo Soluciones</h1>
-  <p>Pídelo conecta en Fusagasugá a clientes, comercios y transportadores por WhatsApp: domicilios, favores y servicios de los comercios de la ciudad.</p>
+  <section class="portada">
+    <div class="ancho">
+      <div>
+        <h1>Pídelo y ya.</h1>
+        <p class="entrada">La comida de tu negocio favorito, un mandado, alguien que pase por ti o tu próxima cita. Lo pides por WhatsApp, sin descargar nada.</p>
+        <div class="botones">
+          <a class="boton" href="https://wa.me/573159394631?text=Hola"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7a11.6 11.6 0 0 1-4.6-4.1c-.3-.5-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z"/></svg>Pedir por WhatsApp</a>
+          <a class="boton linea" href="negocios/">Tengo un negocio</a>
+        </div>
+        <p class="zona">Hoy funcionamos en Fusagasugá. Para pedirle a un negocio, escríbele a su WhatsApp de siempre.</p>
+      </div>
+      <div class="fichas">
+        <a class="ficha domicilios" href="#como" data-ver="domicilio"><strong>Domicilios</strong><span>De tus negocios de siempre</span><img src="img/arte/bolsa.svg" width="120" height="120" alt=""></a>
+        <a class="ficha" href="#como" data-ver="cita"><strong>Citas y mesas</strong><img src="img/arte/mesa.svg" width="120" height="120" alt=""></a>
+        <a class="ficha pasa" href="#como" data-ver="pasa"><strong>Pasa por mí</strong><span>Un socio en moto te recoge</span><img src="img/arte/viaje.svg" width="120" height="120" alt=""></a>
+        <a class="ficha favores" href="#como" data-ver="favor"><strong>Favores</strong><span>Compras, pagos y mandados</span><img src="img/arte/caja.svg" width="120" height="120" alt=""></a>
+      </div>
+    </div>
+  </section>
 
-  <h2>Datos del negocio</h2>
-  <dl>
-    <dt>Establecimiento</dt>
-    <dd>Pídelo Soluciones, matriculado en la Cámara de Comercio de Bogotá</dd>
-    <dt>Propietario</dt>
-    <dd>Andres Mauricio Diaz Garcia, persona natural</dd>
-    <dt>Dirección</dt>
-    <dd>Calle 21 # 60-64, Fusagasugá, Cundinamarca 252211, Colombia</dd>
-    <dt>WhatsApp de soporte</dt>
-    <dd><a href="https://wa.me/573203934838">320 393 4838</a></dd>
-    <dt>Correo</dt>
-    <dd><a href="mailto:pidelo.fusagasuga@gmail.com">pidelo.fusagasuga@gmail.com</a></dd>
-  </dl>
+  <section class="banda" id="como" style="background:var(--hundido)">
+    <div class="ancho charla">
+      <div>
+        <h2>Si sabes escribir por WhatsApp, ya sabes usar Pídelo</h2>
+        <div class="opciones" role="tablist" aria-label="Servicios" aria-orientation="vertical">
+          <button role="tab" id="t-domicilio" aria-controls="c-domicilio" aria-selected="true"><img src="img/arte/hamburguesa.svg" width="120" height="120" alt=""><span><b>Pide a un negocio</b><small>Le escribes al WhatsApp del negocio, como hablas. El asistente arma el pedido y te muestra el total.</small></span></button>
+          <button role="tab" id="t-favor" aria-controls="c-favor" aria-selected="false" tabindex=-1><img src="img/arte/caja.svg" width="120" height="120" alt=""><span><b>Pide un favor</b><small>Compras, pagos, envíos y mandados. Un socio lo acepta y acuerdan el precio entre los dos.</small></span></button>
+          <button role="tab" id="t-pasa" aria-controls="c-pasa" aria-selected="false" tabindex=-1><img src="img/arte/viaje.svg" width="120" height="120" alt=""><span><b>Pide que pasen por ti</b><small>Compartes tu ubicación, un socio en moto acepta y acuerdan destino y precio.</small></span></button>
+          <button role="tab" id="t-cita" aria-controls="c-cita" aria-selected="false" tabindex=-1><img src="img/arte/tijeras.svg" width="120" height="120" alt=""><span><b>Separa tu cita o tu mesa</b><small>Eliges el día y la hora libre, y queda en la agenda del negocio.</small></span></button>
+        </div>
+      </div>
+      <div>
+        <div class="telefono"><div class="pantalla">
+        <div id="c-domicilio" role="tabpanel" aria-labelledby="t-domicilio">
+          <div class="quien"><i><img src="img/simbolo-claro.svg" alt=""></i><div>Burger La Esquina<small>El WhatsApp del negocio</small></div></div>
+          <div class="globos">
+            <p class=yo>Hola, quiero 2 hamburguesas dobles y una gaseosa pa’l centro</p>
+            <p>¡Claro que sí! ¿La gaseosa la quieres de cola, naranja o uva?</p>
+            <p class=yo>Naranja porfa</p>
+            <p><b>Este es tu pedido</b>
+2 × Hamburguesa doble
+1 × Gaseosa naranja
+Domicilio: Centro
 
-  <h2>Documentos</h2>
-  <ul>
-    <li><a href="privacidad.html">Política de privacidad</a></li>
-    <li><a href="terminos.html">Términos</a></li>
-    <li><a href="socios.html">Condiciones para socios de Pídelo Conductor</a></li>
-    <li><a href="eliminar-cuenta.html">Eliminar tu cuenta</a></li>
-  </ul>
+<b>Total: $60.000</b>
+1. Sí, confirmar
+2. Cambiar algo</p>
+            <p class=yo>1</p>
+            <p>¡Gracias! Vamos a confirmar tu pedido con el negocio. Te avisamos cuando vaya en camino.</p>
+          </div>
+        </div>
+        <div id="c-favor" role="tabpanel" aria-labelledby="t-favor" hidden>
+          <div class="quien"><i><img src="img/simbolo-claro.svg" alt=""></i><div>Pídelo<small>El WhatsApp de Pídelo</small></div></div>
+          <div class="globos">
+            <p class=yo>Hola</p>
+            <p>¡Hola! ¿En qué te podemos ayudar hoy?
+
+<b>1.</b> Servicio de domicilio
+<b>2.</b> Favores
+<b>3.</b> Pasa por mí</p>
+            <p class=yo>2</p>
+            <p>¡Con gusto! Para garantizar tu servicio, compártenos tu ubicación.</p>
+            <p class=yo>Ubicación compartida</p>
+            <p>Un socio aceptó tu favor. Escríbele para contarle qué necesitas y acordar el precio.</p>
+          </div>
+        </div>
+        <div id="c-pasa" role="tabpanel" aria-labelledby="t-pasa" hidden>
+          <div class="quien"><i><img src="img/simbolo-claro.svg" alt=""></i><div>Pídelo<small>El WhatsApp de Pídelo</small></div></div>
+          <div class="globos">
+            <p class=yo>Hola</p>
+            <p>¡Hola! ¿En qué te podemos ayudar hoy?
+
+<b>1.</b> Servicio de domicilio
+<b>2.</b> Favores
+<b>3.</b> Pasa por mí</p>
+            <p class=yo>3</p>
+            <p>¡Con gusto! Para garantizar tu servicio, compártenos tu ubicación.</p>
+            <p class=yo>Ubicación compartida</p>
+            <p>Un socio aceptó y va por ti. Acuerden destino y precio antes de salir. Confirma su nombre y su placa, y usa siempre el casco.</p>
+          </div>
+        </div>
+        <div id="c-cita" role="tabpanel" aria-labelledby="t-cita" hidden>
+          <div class="quien"><i><img src="img/simbolo-claro.svg" alt=""></i><div>Barbería El Parque<small>El WhatsApp del negocio</small></div></div>
+          <div class="globos">
+            <p class=yo>Buenas, ¿tienen turno mañana para corte?</p>
+            <p>¡Hola! Mañana tenemos estas horas:
+
+<b>1.</b> 10:00 a. m.
+<b>2.</b> 2:30 p. m.
+<b>3.</b> 5:00 p. m.</p>
+            <p class=yo>2</p>
+            <p>¿A nombre de quién dejamos la cita?</p>
+            <p class=yo>Laura</p>
+            <p>¡Listo, Laura! Tu cita quedó para mañana a las 2:30 p. m.</p>
+          </div>
+        </div>
+        </div></div>
+        <p class="nota">Conversaciones y negocios de ejemplo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="banda">
+    <div class="ancho">
+      <h2>Claro desde el principio</h2>
+      <div class="trio">
+        <div><img src="img/arte/plato.svg" width="120" height="120" alt=""><h3>Ves el total antes de confirmar</h3><p>En los pedidos a negocios te mostramos los productos, el domicilio y el total. Tú decides si sigues.</p></div>
+        <div><img src="img/arte/moto.svg" width="120" height="120" alt=""><h3>Sabes quién va</h3><p>Te enviamos el nombre y la placa del socio, y un enlace para seguirlo en el mapa durante el servicio.</p></div>
+        <div><img src="img/arte/casa.svg" width="120" height="120" alt=""><h3>Hay una persona si la necesitas</h3><p>Nuestro soporte te atiende por WhatsApp en el <a href="https://wa.me/573203934838?text=Hola%2C%20necesito%20ayuda">320&nbsp;393&nbsp;4838</a>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="banda verde" id="negocios" style="overflow:hidden">
+    <div class="ancho doble">
+      <div>
+        <h2>¿Tienes un negocio? Que tu WhatsApp tome los pedidos</h2>
+        <p class="entrada">Un asistente atiende a tus clientes con tu carta y tus precios. A ti te llega el pedido listo al celular.</p>
+        <ul class="lista">
+          <li>Restaurantes, tiendas, floristerías, barberías y salones.</li>
+          <li>Domicilios con los socios de Pídelo o con tus mensajeros.</li>
+          <li>El pago de tus productos va directo a tu cuenta.</li>
+        </ul>
+        <div class="botones"><a class="boton claro" href="negocios/">Conocer Pídelo para negocios</a></div>
+      </div>
+      <div class="capturas"><img src="img/pantallas/comercio-pedido.webp" width="600" height="1263" loading="lazy" alt="Un pedido nuevo en la app Pídelo Comercio"><img src="img/pantallas/chat-resumen.webp" width="480" height="1043" loading="lazy" alt="El asistente muestra el resumen del pedido por WhatsApp"></div>
+    </div>
+  </section>
+
+  <section class="banda tinta" id="socios" style="overflow:hidden">
+    <div class="ancho doble">
+      <div>
+        <h2>¿Tienes moto? Gana a tu ritmo</h2>
+        <p class="entrada">Como socio de Pídelo recibes domicilios, favores y recorridos en tu celular, y escoges cuáles aceptar.</p>
+        <ul class="lista">
+          <li>Sin horarios, sin turnos y sin exclusividad.</li>
+          <li>Lo que paga el cliente por tu servicio es tuyo, completo.</li>
+          <li>Los primeros 14 días no pagas cuota. Después son $500 por servicio terminado.</li>
+          <li>Necesitas licencia, SOAT y revisión técnico-mecánica al día.</li>
+        </ul>
+        <div class="botones"><a class="boton claro" href="https://wa.me/573203934838?text=Hola%2C%20quiero%20ser%20socio%20de%20P%C3%ADdelo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7a11.6 11.6 0 0 1-4.6-4.1c-.3-.5-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z"/></svg>Quiero ser socio</a></div>
+        <p style="margin-top:20px"><a href="socios.html">Leer las condiciones para socios</a></p>
+      </div>
+      <div class="capturas"><img src="img/pantallas/socio-inicio.webp" width="600" height="1263" loading="lazy" alt="Servicios disponibles en la app Pídelo Conductor"><img src="img/pantallas/socio-entrega.webp" width="600" height="1263" loading="lazy" alt="Pantalla para entregar un pedido"></div>
+    </div>
+  </section>
+
+  <section class="banda" id="preguntas">
+    <div class="ancho">
+      <h2 style="text-align:center">Preguntas frecuentes</h2>
+      <div class="preguntas">
+        <details><summary>¿Tengo que descargar una app?</summary><p>No. Todo se pide por WhatsApp.</p></details>
+        <details><summary>¿A qué número le escribo?</summary><p>Para comida o productos, al WhatsApp del negocio. Para un favor, un domicilio o que pasen por ti, al WhatsApp de Pídelo, 315&nbsp;939&nbsp;4631. Si necesitas ayuda, a soporte, 320&nbsp;393&nbsp;4838.</p></details>
+        <details><summary>¿Cuánto cuesta un favor o que pasen por mí?</summary><p>Lo acuerdas directamente con el socio antes de empezar. Pídelo no pone el precio ni lo cobra.</p></details>
+        <details><summary>¿Cuánto cuesta el domicilio de un negocio?</summary><p>Depende de tu barrio. Siempre lo ves en el resumen, antes de confirmar.</p></details>
+        <details><summary>¿Cómo pago mi pedido?</summary><p>Le pagas al negocio. En tu primer pedido te pueden pedir transferencia, para evitar pedidos falsos.</p></details>
+        <details><summary>¿Quiénes son los socios?</summary><p>Son personas independientes, con su propia moto, que usan Pídelo para conseguir servicios. Revisamos sus documentos antes de activarlos. No son empleados de Pídelo.</p></details>
+        <details><summary>¿Qué hacen con mis datos?</summary><p>Los usamos para prestarte el servicio, según la ley colombiana. Los detalles están en la <a href="privacidad.html">política de privacidad</a>.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="banda cierre">
+    <div class="ancho">
+      <h2>¿Qué necesitas hoy?</h2>
+      <p class="entrada">Pide un domicilio, un favor o que pasen por ti en el WhatsApp de Pídelo: 315&nbsp;939&nbsp;4631.</p>
+      <div class="botones"><a class="boton" href="https://wa.me/573159394631?text=Hola"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7a11.6 11.6 0 0 1-4.6-4.1c-.3-.5-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z"/></svg>Pedir por WhatsApp</a></div>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="ancho">
+    <div>
+      <a class="logo" href="./"><img src="img/logo-tinta.svg" width="712" height="260" alt="Pídelo, inicio"></a>
+      <p>Pídelo es una plataforma tecnológica que conecta a clientes, comercios y socios independientes. No es una empresa de transporte ni de mensajería.</p>
+    </div>
+    <div>
+      <h2>Datos del negocio</h2>
+      <dl>
+        <dt>Establecimiento</dt><dd>Pídelo Soluciones, matriculado en la Cámara de Comercio de Bogotá</dd>
+        <dt>Propietario</dt><dd>Andres Mauricio Diaz Garcia, persona natural</dd>
+        <dt>Dirección</dt><dd>Calle 21 # 60-64, Fusagasugá, Cundinamarca 252211, Colombia</dd>
+        <dt>Soporte</dt><dd><a href="https://wa.me/573203934838?text=Hola%2C%20necesito%20ayuda">WhatsApp 320&nbsp;393&nbsp;4838</a></dd>
+        <dt>Correo</dt><dd><a href="mailto:pidelo.fusagasuga@gmail.com">pidelo.fusagasuga@gmail.com</a></dd>
+      </dl>
+    </div>
+    <div>
+      <h2>Documentos</h2>
+      <ul>
+        <li><a href="privacidad.html">Política de privacidad</a></li>
+        <li><a href="terminos.html">Términos</a></li>
+        <li><a href="socios.html">Condiciones para socios</a></li>
+        <li><a href="eliminar-cuenta.html">Eliminar tu cuenta</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Cambia la conversación de ejemplo según el servicio escogido.
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  const ver = (t) => tabs.forEach((x) => {
+    const on = x === t;
+    x.setAttribute('aria-selected', on);
+    x.tabIndex = on ? 0 : -1;
+    document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => ver(t));
+    t.addEventListener('keydown', (e) => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const n = tabs[(i + d + tabs.length) % tabs.length];
+      ver(n); n.focus();
+    });
+  });
+  document.querySelectorAll('[data-ver]').forEach((a) => a.addEventListener('click', () => ver(document.getElementById('t-' + a.dataset.ver))));
+</script>
 </body>
 </html>
